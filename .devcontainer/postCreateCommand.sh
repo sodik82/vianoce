@@ -58,4 +58,4 @@ fi
 
 # 7. Project dependencies. Not fatal: a failed install should not abort
 #    container creation, and the error is clearer when you rerun it by hand.
-npm ci || echo "npm ci failed; run it manually inside the container" >&2
+pnpm install --frozen-lockfile || echo "pnpm install failed; run it manually inside the container" >&2

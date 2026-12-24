@@ -5,9 +5,10 @@
   "build": { "dockerfile": "Dockerfile" },
 
   "features": {
-    // No engines/.nvmrc in the repo; Vite 6 needs Node 18+, so track LTS.
+    // Keep in sync with .nvmrc. The feature also installs pnpm, which switches
+    // itself to the version pinned in package.json's packageManager.
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
+      "version": "26"
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}

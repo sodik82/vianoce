@@ -1,0 +1,6 @@
+# Refuse upgrades to a release with weaker publishing trust than earlier ones.
+trustPolicy: no-downgrade
+
+# Only these packages may run install scripts.
+allowBuilds:
+  esbuild: true
