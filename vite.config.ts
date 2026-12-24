@@ -21,6 +21,7 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
+    host: true, // bind 0.0.0.0 so the port is reachable from outside a devcontainer
+    open: false, // no browser inside the container
   },
 });

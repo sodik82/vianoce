@@ -1,0 +1,41 @@
+// Instea house standard: Claude Code runs inside this container, never on the host.
+{
+  "name": "vianoce (sandboxed)",
+
+  "build": { "dockerfile": "Dockerfile" },
+
+  "features": {
+    // No engines/.nvmrc in the repo; Vite 6 needs Node 18+, so track LTS.
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  // The agent's config lives on a named volume, NOT on the host home directory.
+  // Target is the `vscode` user's home (devcontainers/base image). Shared across
+  // projects on purpose: one login covers every repo on this machine.
+  "mounts": [
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume"
+  ],
+
+  // Fine-grained, read-only token scoped to sodik82/vianoce only. Project-prefixed
+  // so this container's token is not a key to other repos. An unset host variable
+  // expands to "" with no error — check `gh auth status` inside.
+  "remoteEnv": {
+    "GH_TOKEN": "${localEnv:VIANOCE_GH_TOKEN}"
+  },
+
+  // Vite dev server (vite.config.ts server.port). Ignored by the devcontainer
+  // CLI (devcontainers/cli#186) — IDE users only.
+  "forwardPorts": [3000],
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  },
+
+  "postCreateCommand": "bash .devcontainer/postCreateCommand.sh"
+}
