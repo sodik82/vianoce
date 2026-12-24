@@ -1,10 +1,8 @@
-/* globals $ */
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 import EasterEgg from './EasterEgg';
 import ee2016 from './img/2016.jpg';
-
-const isProduction = process.env.NODE_ENV === 'production' || true;
+import { startSnowfall } from './snowfall';
 
 interface Props {
   active: boolean;
@@ -13,15 +11,8 @@ interface Props {
 const Snezenie = (props: Props) => {
   const { active } = props;
   useEffect(() => {
-    if (isProduction && active) {
-      $(document).snowfall({ collection: '.snowCollection', flakeCount: 250 });
-    } else {
-      $(document).snowfall('clear');
-      const els = document.querySelectorAll('body > canvas');
-      for (const el of els) {
-        document.body.removeChild(el);
-      }
-    }
+    if (!active) return undefined;
+    return startSnowfall({ collection: '.snowCollection', flakeCount: 250 });
   }, [active]);
 
   return (
