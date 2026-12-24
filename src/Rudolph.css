@@ -1,0 +1,61 @@
+/* Deer are rotated by 90deg and mostly off-screen: at rest only the glow
+   of the nose leaks in from the left edge, the nose shows when he pops up. */
+.deer.rudolph {
+  cursor: pointer;
+}
+
+.deer.rudolph.up {
+  margin-left: 0;
+}
+
+.rudolph-nose {
+  position: absolute;
+  left: 23px;
+  top: 40px;
+  width: 13px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9c9c, #ff1010 45%, #b00000);
+  box-shadow: 0 0 12px 6px rgba(255, 0, 0, 0.8), 0 0 30px 18px rgba(255, 0, 0, 0.45);
+  animation: rudolph-blink 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rudolph-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.rudolph-photo {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.rudolph-photo img {
+  max-width: 90vw;
+  max-height: 80vh;
+  border: 6px solid #fff;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.rudolph-text {
+  margin-top: 0.75rem;
+  color: #fff;
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: bold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rudolph-nose {
+    animation: none;
+  }
+}

@@ -1,12 +1,62 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
+import './Rudolph.css';
 import EasterEgg from './EasterEgg';
+import { useEasterEgg } from './contexts/EasterEggContext';
+import ee2026 from './img/2026vianoce.jpg';
 import eeImg from './img/2018risko.jpg';
 
 var seed = [18, 21, 4, 15, 12, 16, 8];
 
+const RUDOLPH = '2026rudolph';
+const CATCHES_NEEDED = 3;
+// deer 1 already hides the 2018 photo, so Rudolph never goes there
+const HIDEOUTS = [0, 2, 3, 4, 5, 6];
+
+function nextHideout(current) {
+  const options = HIDEOUTS.filter((i) => i !== current);
+  return options[Math.floor(Math.random() * options.length)];
+}
+
 const Deers = () => {
   const [selected, setSelected] = useState(-1);
+  const [rudolph, setRudolph] = useState(() => nextHideout(-1));
+  const [catches, setCatches] = useState(0);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const { register, onVisit, visited } = useEasterEgg();
+  // kept in the context, so it survives a trip to the maze
+  const found = visited[RUDOLPH] === true;
+
+  useEffect(() => {
+    register(RUDOLPH);
+  }, [register]);
+
+  useEffect(() => {
+    if (!photoOpen) {
+      return;
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setPhotoOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [photoOpen]);
+
+  const handleClick = (i) => {
+    if (found) {
+      setPhotoOpen(true);
+    } else if (i === rudolph) {
+      if (catches + 1 >= CATCHES_NEEDED) {
+        onVisit(RUDOLPH);
+        setPhotoOpen(true);
+      } else {
+        setCatches(catches + 1);
+        setRudolph(nextHideout(i));
+      }
+    }
+  };
 
   const deers = [];
   for (let i = 0; i < 7; i++) {
@@ -26,20 +76,38 @@ const Deers = () => {
         selectedIdx={selected}
         onIn={() => setSelected(i)}
         onOut={() => setSelected(-1)}
+        onClick={() => handleClick(i)}
+        redNose={found || i === rudolph}
+        celebrate={found}
         idx={i}
       >
         {ee}
       </Deer>
     );
   }
-  return <div>{deers}</div>;
+  return (
+    <div>
+      {deers}
+      {photoOpen && (
+        <div className="rudolph-photo" onClick={() => setPhotoOpen(false)}>
+          <img alt="2026vianoce" src={ee2026} />
+          <div className="rudolph-text">2026 – Podarilo sa ti to!</div>
+        </div>
+      )}
+    </div>
+  );
 };
 
 function Deer(props) {
-  const { idx, onIn, onOut, selectedIdx, children } = props;
+  const { idx, onIn, onOut, onClick, redNose, celebrate, selectedIdx, children } = props;
   var top = 60 * idx;
   let cn = 'deer';
-  if (selectedIdx > -1) {
+  if (redNose) {
+    cn += ' rudolph';
+  }
+  if (celebrate) {
+    cn += ' up';
+  } else if (selectedIdx > -1) {
     if (idx === selectedIdx) {
       cn += ' up';
     } else {
@@ -61,7 +129,9 @@ function Deer(props) {
       style={{ top: top + 'px' }}
       onMouseEnter={onIn}
       onMouseLeave={onOut}
+      onClick={onClick}
     >
+      {redNose && <div className="rudolph-nose" />}
       {children}
     </div>
   );
