@@ -34,43 +34,199 @@
   position: absolute;
   top: 2.5em;
   left: 1em;
+  z-index: 1;
 }
 
 .maze-ee-close {
   float: right;
 }
 
+/* keep the controls below the photo reachable on small screens */
+@media (max-width: 700px) {
+  .maze-ee img {
+    max-height: calc(60vw - 1.5em);
+  }
+}
+
 .controlls {
-  display: flex;
-  z-index: 1000000;
-}
-
-.controlls-up-down {
-  display: flex;
-  flex-direction: column;
-}
-
-:root {
-  --cell-size: 50px;
-}
-
-.maze-grid {
   display: grid;
-  grid-template-columns: repeat(6, var(--cell-size));
-  grid-template-rows: repeat(6, var(--cell-size));
+  grid-template-columns: repeat(2, 3.5em);
+  gap: 0.5em;
+  justify-content: center;
+  margin-top: 1em;
 }
 
-.wall {
-  background-color: #000;
-  border: 1px solid #fff;
+.controlls button {
+  height: 3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75em;
+  background: #fff;
+  box-shadow: 0 4px 0 #a9c3ea;
+  color: #c8102e;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.path {
-  background-color: #ccc;
-  border: 1px solid #000;
+.controlls button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #a9c3ea;
 }
 
+.arrow {
+  display: inline-block;
+  font-size: 2em;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* the board axes have a 2:1 slope */
+.arrow-up {
+  transform: rotate(63deg);
+}
+
+.arrow-right {
+  transform: rotate(117deg);
+}
+
+.arrow-down {
+  transform: rotate(243deg);
+}
+
+.arrow-left {
+  transform: rotate(297deg);
+}
+
+/* Isometric scene: x goes to the bottom right, y to the bottom left */
+.maze-scene {
+  --tile: min(100px, calc((100vw - 2em) / var(--cols)));
+  /* space for the sprites standing in the back corner */
+  --headroom: calc(var(--tile) * 0.55);
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  width: calc((var(--cols) + var(--rows)) * var(--tile) / 2);
+  height: calc(var(--headroom) + (var(--cols) + var(--rows)) * var(--tile) / 4 + var(--tile) * 0.16);
+  filter: drop-shadow(0 18px 14px rgba(10, 10, 80, 0.35));
+}
+
+.iso-cell {
+  position: absolute;
+  top: var(--headroom);
+  left: 0;
+  width: var(--tile);
+  height: calc(var(--tile) / 2);
+  transform: translate(
+    calc((var(--x) - var(--y) + var(--rows) - 1) * var(--tile) / 2),
+    calc((var(--x) + var(--y)) * var(--tile) / 4)
+  );
+}
+
+.iso-santa {
+  transition: transform 0.25s ease-in-out;
+}
+
+.iso-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* the stroke hides seams between the tiles */
+.iso-snow-even {
+  fill: #bcd0f0;
+  stroke: #bcd0f0;
+  stroke-width: 0.5;
+}
+
+.iso-snow-odd {
+  fill: #aec5ea;
+  stroke: #aec5ea;
+  stroke-width: 0.5;
+}
+
+/* lift the hedge, so that it stands on the floor */
+.iso-hedge {
+  top: calc(var(--tile) * -0.38);
+}
+
+.iso-light {
+  animation: iso-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.iso-light-1 {
+  animation-delay: -1.6s;
+}
+
+@keyframes iso-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* The images have an empty border, --feet is where the figure touches the ground */
 .sprite {
-  width: var(--cell-size);
-  height: var(--cell-size);
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  left: calc((var(--tile) - var(--size)) / 2);
+  top: calc(var(--tile) / 4 - var(--size) * var(--feet));
+}
+
+.sprite-santa {
+  --size: calc(var(--tile) * 0.95);
+  --feet: 0.82;
+}
+
+.sprite-tree {
+  --size: calc(var(--tile) * 1.05);
+  --feet: 0.84;
+}
+
+.sprite-shadow {
+  position: absolute;
+  left: 27%;
+  top: 32%;
+  width: 46%;
+  height: 40%;
+  border-radius: 50%;
+  background: rgba(30, 40, 100, 0.3);
+}
+
+.hop-even {
+  animation: hop-even 0.25s ease-out;
+}
+
+.hop-odd {
+  animation: hop-odd 0.25s ease-out;
+}
+
+/* two identical animations, switching between them restarts the hop */
+@keyframes hop-even {
+  50% {
+    transform: translateY(-18%);
+  }
+}
+
+@keyframes hop-odd {
+  50% {
+    transform: translateY(-18%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-santa {
+    transition: none;
+  }
+
+  .iso-light,
+  .sprite-santa {
+    animation: none;
+  }
 }

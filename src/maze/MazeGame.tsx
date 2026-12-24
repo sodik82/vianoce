@@ -4,6 +4,7 @@ import santaImg from '../img/santa.png';
 import iglu from '../img/2023iglu.jpg';
 import skola from '../img/2024skola.jpg';
 import vianoce from '../img/2024vianoce.jpg';
+import { FloorBlock, HedgeBlock } from './IsoBlock';
 import { MazeEsterEgg } from './MazeEsterEgg';
 
 interface Props {
@@ -75,39 +76,66 @@ const generateMaze = () => {
   return maze;
 };
 
-const renderSprite = (cell: MazeCell) => {
-  let el = null;
-  switch (cell.sprite) {
-    case Sprite.TREE:
-      el = <img src={treeImg} className="sprite" alt="Tree" />;
-      break;
-    case Sprite.SANTA:
-      el = <img src={santaImg} className="sprite" alt="Santa" />;
-      break;
-  }
-  if (cell.egg) {
-    el = (
-      <MazeEsterEgg {...cell.egg} active={cell.sprite === Sprite.SANTA}>
-        {el}
-      </MazeEsterEgg>
-    );
-  }
-  return el;
-};
+/** Grid coordinates for the isometric projection done in maze.css */
+const isoPosition = (x: number, y: number, zIndex: number) =>
+  ({ '--x': x, '--y': y, zIndex }) as React.CSSProperties;
 
-const renderMaze = (maze: Maze) => {
-  return maze.map((row, y) => {
-    return row.map((cell, x) => {
-      const isWall = cell.isWall;
-      const className = isWall ? 'wall' : 'path';
+// Cells closer to the viewer (bigger x + y) cover the ones behind them.
+// The floor has z-index 0, everything standing on it has to be above.
+const depth = (x: number, y: number) => x + y + 1;
+
+const renderFloor = (maze: Maze) =>
+  maze.map((row, y) =>
+    row.map((_, x) => (
+      <div key={`floor-${x}-${y}`} className="iso-cell" style={isoPosition(x, y, 0)}>
+        <FloorBlock x={x} y={y} />
+      </div>
+    ))
+  );
+
+const renderObjects = (maze: Maze) =>
+  maze.map((row, y) =>
+    row.map((cell, x) => {
+      if (!cell.isWall && cell.sprite !== Sprite.TREE) {
+        return null;
+      }
       return (
-        <div key={`cell-${x}-${y}`} className={className}>
-          {renderSprite(cell)}
+        <div key={`object-${x}-${y}`} className="iso-cell" style={isoPosition(x, y, depth(x, y))}>
+          {cell.isWall ? (
+            <HedgeBlock x={x} y={y} />
+          ) : (
+            <img src={treeImg} className="sprite sprite-tree" alt="Tree" />
+          )}
         </div>
       );
-    });
-  });
+    })
+  );
+
+// Santa is a single element (not a part of a cell), so that he can glide between cells
+const renderSanta = (maze: Maze) => {
+  const position = findSanta(maze);
+  if (!position) {
+    return null;
+  }
+  const [y, x] = position;
+  // the parity changes with every step, which restarts the hop animation
+  const hop = (x + y) % 2 ? 'hop-odd' : 'hop-even';
+  return (
+    <div className="iso-cell iso-santa" style={isoPosition(x, y, depth(x, y))}>
+      <div className="sprite-shadow" />
+      <img src={santaImg} className={`sprite sprite-santa ${hop}`} alt="Santa" />
+    </div>
+  );
 };
+
+// Rendered outside of the scene, so that the photos are not positioned inside of a cell
+const renderEggs = (maze: Maze) =>
+  maze.flatMap((row) =>
+    row.map(
+      ({ egg, sprite }) =>
+        egg && <MazeEsterEgg key={egg.name} {...egg} active={sprite === Sprite.SANTA} />
+    )
+  );
 
 const findSanta = (maze: Maze) => {
   // Get the current position of Santa
@@ -183,7 +211,6 @@ function getMazeCell(maze: Maze, pos: number[]): MazeCell | undefined {
 
 export const MazeGame: React.FC<Props> = ({ active }) => {
   const [maze, setMaze] = React.useState(generateMaze());
-  console.log(maze);
   const move = (dir: Direction) =>
     setMaze((m) => moveSantaInDirection(m, dir).maze);
 
@@ -225,14 +252,29 @@ export const MazeGame: React.FC<Props> = ({ active }) => {
 
   return (
     <div>
-      <div className="maze-grid">{renderMaze(maze)}</div>;
+      <div
+        className="maze-scene"
+        style={{ '--cols': maze[0].length, '--rows': maze.length } as React.CSSProperties}
+      >
+        {renderFloor(maze)}
+        {renderObjects(maze)}
+        {renderSanta(maze)}
+      </div>
+      {renderEggs(maze)}
+      {/* laid out to match the directions on the isometric board */}
       <div className="controlls">
-        <button onClick={() => move(Direction.LEFT)}> Left </button>
-        <div className="controlls-up-down">
-          <button onClick={() => move(Direction.UP)}> Up </button>
-          <button onClick={() => move(Direction.DOWN)}> Down </button>
-        </div>
-        <button onClick={() => move(Direction.RIGHT)}> Right </button>
+        <button aria-label="Left" onClick={() => move(Direction.LEFT)}>
+          <span className="arrow arrow-left">↑</span>
+        </button>
+        <button aria-label="Up" onClick={() => move(Direction.UP)}>
+          <span className="arrow arrow-up">↑</span>
+        </button>
+        <button aria-label="Down" onClick={() => move(Direction.DOWN)}>
+          <span className="arrow arrow-down">↑</span>
+        </button>
+        <button aria-label="Right" onClick={() => move(Direction.RIGHT)}>
+          <span className="arrow arrow-right">↑</span>
+        </button>
       </div>
     </div>
   );

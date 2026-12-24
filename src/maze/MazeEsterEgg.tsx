@@ -7,11 +7,10 @@ interface Props {
   active: boolean;
   text?: string;
   img: string;
-  children: React.ReactNode;
 }
 
 export const MazeEsterEgg: React.FC<Props> = (props) => {
-  const { name, text, active, img, children } = props;
+  const { name, text, active, img } = props;
   const { register, onVisit } = useEasterEgg();
 
   React.useLayoutEffect(() => {
@@ -46,7 +45,6 @@ export const MazeEsterEgg: React.FC<Props> = (props) => {
 
   return (
     <React.Fragment>
-      {children}
       {active && !closed && (
         <div className="maze-ee">
           <button
