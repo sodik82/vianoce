@@ -6,7 +6,9 @@ import skola from '../img/2024skola.jpg';
 import vianoce from '../img/2024vianoce.jpg';
 import { MazeEsterEgg } from './MazeEsterEgg';
 
-interface Props {}
+interface Props {
+  active: boolean;
+}
 
 enum Sprite {
   SANTA,
@@ -29,7 +31,6 @@ interface EEDefinition {
 
 interface MazeCell {
   isWall: boolean;
-  visited: boolean;
   sprite?: Sprite;
   egg?: EEDefinition;
 }
@@ -61,7 +62,6 @@ const generateMaze = () => {
       const egg = ees[tile];
       const mazeTile: MazeCell = {
         isWall: tile === 1,
-        visited: false,
         sprite: egg ? egg.sprite : undefined,
         egg,
       };
@@ -87,7 +87,7 @@ const renderSprite = (cell: MazeCell) => {
   }
   if (cell.egg) {
     el = (
-      <MazeEsterEgg {...cell.egg} visited={cell.visited}>
+      <MazeEsterEgg {...cell.egg} active={cell.sprite === Sprite.SANTA}>
         {el}
       </MazeEsterEgg>
     );
@@ -168,7 +168,6 @@ const moveSantaInDirection = (maze: Maze, direction: Direction): MoveResult => {
     const clonedMaze = cloneMaze(maze);
     const cell = clonedMaze[newPosition[0]][newPosition[1]];
     cell.sprite = Sprite.SANTA;
-    cell.visited = true;
     clonedMaze[oldPosition[0]][oldPosition[1]].sprite = undefined;
     return { maze: clonedMaze, prevCell: newCell };
   }
@@ -182,13 +181,17 @@ function getMazeCell(maze: Maze, pos: number[]): MazeCell | undefined {
   return row[pos[1]];
 }
 
-export const MazeGame: React.FC<Props> = () => {
+export const MazeGame: React.FC<Props> = ({ active }) => {
   const [maze, setMaze] = React.useState(generateMaze());
   console.log(maze);
   const move = (dir: Direction) =>
     setMaze((m) => moveSantaInDirection(m, dir).maze);
 
   React.useEffect(() => {
+    // the maze stays mounted while hidden, Santa must not move then
+    if (!active) {
+      return;
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       const { key } = event;
       let direction: Direction;
@@ -218,7 +221,7 @@ export const MazeGame: React.FC<Props> = () => {
 
     // Cleanup function to remove event listener on component unmount
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [active]);
 
   return (
     <div>

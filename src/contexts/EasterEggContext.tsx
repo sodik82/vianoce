@@ -1,4 +1,12 @@
-import React, { createContext, useState, useContext, useCallback, ReactNode } from 'react';
+import React, {
+  createContext,
+  useState,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+  ReactNode,
+} from 'react';
 import { reportEG } from '../ga';
 
 interface EasterEggContextType {
@@ -18,56 +26,37 @@ interface EasterEggProviderProps {
 
 export const EasterEggProvider: React.FC<EasterEggProviderProps> = ({ children }) => {
   const [visited, setVisited] = useState<Record<string, boolean>>({});
-  const [count, setCount] = useState(0);
-  const [total, setTotal] = useState(0);
   const [showFinal, setShowFinal] = useState(false);
+  const reported = useRef(new Set<string>());
 
-  const countVisited = useCallback((visitedMap: Record<string, boolean>) => {
-    return Object.values(visitedMap).filter((v) => v).length;
-  }, []);
+  const total = Object.keys(visited).length;
+  const count = Object.values(visited).filter((v) => v).length;
+  const allFound = total > 0 && count === total;
 
+  // Call from a layout effect, so that every egg is known before the user can visit one
   const register = useCallback((name: string) => {
-    setVisited((prev) => {
-      // Only register if not already registered
-      if (name in prev) {
-        return prev;
-      }
-      const newVisited = { ...prev, [name]: false };
-      setTotal(Object.keys(newVisited).length);
-      return newVisited;
-    });
+    setVisited((prev) => (name in prev ? prev : { ...prev, [name]: false }));
   }, []);
 
   const onVisit = useCallback((name: string) => {
-    console.log('onVisit', name, visited);
+    if (reported.current.has(name)) {
+      return;
+    }
+    reported.current.add(name);
+    reportEG(name);
+    setVisited((prev) => ({ ...prev, [name]: true }));
+  }, []);
 
-    setVisited((prev) => {
-      // If already visited, don't update
-      if (prev[name] === true) {
-        return prev;
-      }
-
-      const newVisited = { ...prev, [name]: true };
-      const previousCount = countVisited(prev);
-      const newCount = countVisited(newVisited);
-
-      if (previousCount === newCount) {
-        return prev;
-      }
-
-      // Report to analytics
-      reportEG(name);
-      setCount(newCount);
-
-      // Check if all eggs found
-      if (newCount === Object.keys(newVisited).length) {
-        reportEG('FINAL');
-        setTimeout(() => setShowFinal(true), 1500);
-      }
-
-      return newVisited;
-    });
-  }, [visited, countVisited]);
+  useEffect(() => {
+    if (!allFound) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      reportEG('FINAL');
+      setShowFinal(true);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [allFound]);
 
   const value: EasterEggContextType = {
     visited,

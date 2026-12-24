@@ -54,6 +54,13 @@
   font-weight: bold;
 }
 
+.rudolph-hint {
+  margin: 0.25rem 1rem 0;
+  color: #fff;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rudolph-nose {
     animation: none;

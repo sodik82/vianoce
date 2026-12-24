@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useLayoutEffect } from 'react';
 import './SnowGlobe.css';
 import { useEasterEgg } from './contexts/EasterEggContext';
 import ee2025 from './img/2025okno.jpg';
@@ -8,7 +8,7 @@ const SnowGlobe = () => {
   const [isDiscovered, setIsDiscovered] = useState(false);
   const { register, onVisit } = useEasterEgg();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Register this easter egg with the counter
     register('snowglobe-2025');
   }, [register]);

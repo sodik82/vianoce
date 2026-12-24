@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 
 import './Rudolph.css';
 import EasterEgg from './EasterEgg';
@@ -18,16 +18,30 @@ function nextHideout(current) {
   return options[Math.floor(Math.random() * options.length)];
 }
 
+function hint(remaining, total) {
+  if (remaining === 0) {
+    // the final image is waiting behind this photo
+    return `Máš všetkých ${total} darčekov! Klikni a pozri sa, čo sa skrýva za fotkou.`;
+  }
+  if (remaining === 1) {
+    return 'Ostáva už len posledný skrytý darček. Nájdeš ho?';
+  }
+  if (remaining < 5) {
+    return `Ostávajú ešte ${remaining} skryté darčeky. Nájdeš ich?`;
+  }
+  return `Ostáva ešte ${remaining} skrytých darčekov. Nájdeš ich?`;
+}
+
 const Deers = () => {
   const [selected, setSelected] = useState(-1);
   const [rudolph, setRudolph] = useState(() => nextHideout(-1));
   const [catches, setCatches] = useState(0);
   const [photoOpen, setPhotoOpen] = useState(false);
-  const { register, onVisit, visited } = useEasterEgg();
+  const { register, onVisit, visited, count, total } = useEasterEgg();
   // kept in the context, so it survives a trip to the maze
   const found = visited[RUDOLPH] === true;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     register(RUDOLPH);
   }, [register]);
 
@@ -92,6 +106,7 @@ const Deers = () => {
         <div className="rudolph-photo" onClick={() => setPhotoOpen(false)}>
           <img alt="2026vianoce" src={ee2026} />
           <div className="rudolph-text">2026 – Podarilo sa ti to!</div>
+          <div className="rudolph-hint">{hint(total - count, total)}</div>
         </div>
       )}
     </div>

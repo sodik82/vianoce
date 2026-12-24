@@ -19,7 +19,7 @@ export const Maze: React.FC<Props> = (props) => {
         /> Back
       </div>
       <div className="maze-container-inner">
-        <MazeGame />
+        <MazeGame active={props.visible} />
       </div>
     </div>
   );

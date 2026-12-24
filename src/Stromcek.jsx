@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 
 import GulovePoschodie from './GulovePoschodie';
 import Star, { SIZE } from './Star';
 import EasterEgg from './EasterEgg';
+import { useEasterEgg } from './contexts/EasterEggContext';
 import ee2017 from './img/2017iceland.JPG';
 import ee2020 from './img/2020brusko.jpg';
 
 const zelanie = 'StastneVesele';
+const STAR_EGG = '2017iceland';
 
 function computeRatio(contentRect) {
   const { width } = contentRect.bounds;
@@ -23,6 +25,12 @@ function Stromcek({ onFinish }) {
   const measureRef = useRef(null);
   const resizeObserverRef = useRef(null);
   const onFinishRef = useRef(onFinish);
+  const { register } = useEasterEgg();
+
+  // The star egg is rendered only with the first star, but it has to be counted from the start
+  useLayoutEffect(() => {
+    register(STAR_EGG);
+  }, [register]);
 
   // Keep onFinishRef in sync
   useEffect(() => {
@@ -146,7 +154,7 @@ function Stromcek({ onFinish }) {
         sp.egg ? (
           <EasterEgg
             key={`egg-${index}`}
-            name="2017iceland"
+            name={STAR_EGG}
             style={{
               position: 'absolute',
               left: sp.x + 'px',
